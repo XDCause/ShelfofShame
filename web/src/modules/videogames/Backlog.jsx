@@ -60,7 +60,7 @@ export function WhatNextCard({ platforms }) {
           {data.others.length > 0 && by !== 'random' && (
             <ul className="list compact">
               {data.others.map((g) => (
-                <li key={`${g.platform}${g.app_id}`}><button type="button" className="row-button" onClick={() => openPanel('videogame', { id: g.app_id })}>
+                <li key={`${g.platform}${g.app_id}`}><button type="button" className="row-button vg-row-wrap" onClick={() => openPanel('videogame', { id: g.app_id })}>
                   <span className="grow item-title">{g.name}</span><span className="muted small">{pickDetail(g, data.median_finished_minutes)}</span></button></li>
               ))}
             </ul>

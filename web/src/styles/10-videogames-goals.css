@@ -63,3 +63,9 @@
 
 /* Video games > Stats: the CSV downloads (StatsView.jsx) */
 .vgs-downloads { margin: 12px 0 0; }
+
+/* A game's name with a detail beside it ("What next?" others, played this week): when space is tight the detail drops
+   under the name instead of squeezing it to nothing (UI audit 2026-11-26: "What Remains of Edith Finch" got 10px). */
+.row-button.vg-row-wrap { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+.row-button.vg-row-wrap > .item-title { flex: 1 1 10em; min-width: 0; }
+.row-button.vg-row-wrap > .muted { flex: 0 1 auto; min-width: 0; }

@@ -1076,3 +1076,18 @@ def test_the_csv_exports_have_every_platform(client):
     assert "Portal 2,Steam,Wake Up Call" in cheevos and "Party of Three" in cheevos
     played = client.get("/api/export/video-game-playtime.csv").text.splitlines()[1:]
     assert sorted(line.split(",", 1)[1] for line in played) == ["Alan Wake,Epic,60", "Portal 2,Steam,100"]
+
+
+def test_achievement_icons_move_to_steams_current_image_host(monkeypatch):
+    """Steam's API names the old image host (steamcdn-a.akamaihd.net, often blocked by blocklists): icons are saved
+    on the current one. Other addresses are left alone."""
+    from app import steam
+    old = "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/526870/abc.jpg"
+    monkeypatch.setattr(steam, "_get", lambda path, params, with_key=True: (None, {"game": {"availableGameStats": {"achievements": [
+        {"name": "A", "icon": old, "icongray": old.replace("abc", "def")},
+        {"name": "B", "icon": "https://m.exophase.com/x.png", "icongray": None}]}}}))
+    rows = steam.schema(526870)
+    assert rows[0]["icon"] == "https://shared.akamai.steamstatic.com/community_assets/images/apps/526870/abc.jpg"
+    assert rows[0]["icongray"] == "https://shared.akamai.steamstatic.com/community_assets/images/apps/526870/def.jpg"
+    assert rows[1]["icon"] == "https://m.exophase.com/x.png" and rows[1]["icongray"] is None
+    assert steam.icon_url(None) is None

@@ -116,7 +116,7 @@ function PlaytimeCard({ platforms }) {
       <ColumnChart title="Minutes played each day, the last 30 days" rows={rows} valueLabel="minutes" tickEvery={5} height={150} />
       {p.games.length > 0 && (
         <ul className="list plain-list vg-played-games">{p.games.map((g) => (
-          <li key={`${g.platform}${g.app_id}`}><button type="button" className="row-button" onClick={() => openPanel('videogame', { id: g.app_id })}>
+          <li key={`${g.platform}${g.app_id}`}><button type="button" className="row-button vg-row-wrap" onClick={() => openPanel('videogame', { id: g.app_id })}>
             <span className="grow item-title">{g.name}</span><span className="muted small">{playtime(g.minutes)}</span></button></li>))}</ul>
       )}
       <p className="hint">{young ? `Counting since ${shortDate(t.since)}: Steam and Epic only give each game's total, so each sync saves it and the difference is what you played. `

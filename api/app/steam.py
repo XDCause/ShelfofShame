@@ -143,10 +143,29 @@ def player_achievements(steam_id: str, app_id: int) -> list[dict]:
     raise SteamError(f"Steam couldn't give the achievements for game {app_id}: {error or 'no reason given'}.")
 
 
+# Steam's API still gives achievement icons on its OLD image host (steamcdn-a.akamaihd.net). Blocklists in browsers,
+# Pi-holes and DNS filters often block akamaihd.net, and the old host has started losing pictures the current one has,
+# so icons are moved to Steam's current host (2026-11-26; A14 moved the ones already saved).
+OLD_ICONS = "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/"
+NEW_ICONS = "https://shared.akamai.steamstatic.com/community_assets/images/apps/"
+
+
+def icon_url(url: str | None) -> str | None:
+    """An achievement icon's address on Steam's current image host."""
+    if url and url.startswith(OLD_ICONS):
+        return NEW_ICONS + url[len(OLD_ICONS):]
+    return url
+
+
 def schema(app_id: int) -> list[dict]:
-    """[{name (api name), displayName, description, hidden, icon, icongray}]"""
+    """[{name (api name), displayName, description, hidden, icon, icongray}] - icons on Steam's current host."""
     _, data = _get("ISteamUserStats/GetSchemaForGame/v2/", {"appid": app_id})
-    return data.get("game", {}).get("availableGameStats", {}).get("achievements", []) or []
+    rows = data.get("game", {}).get("availableGameStats", {}).get("achievements", []) or []
+    for r in rows:
+        for k in ("icon", "icongray"):
+            if r.get(k):
+                r[k] = icon_url(r[k])
+    return rows
 
 
 def global_percentages(app_id: int) -> dict[str, float]:

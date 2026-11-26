@@ -1316,3 +1316,20 @@ database pool (3z) and the first check-overs (3zt, 3zw). Search both before chan
    Never in it: prices, notes, shops, dates bought. On a phone, Share... hands the file to Messages / WhatsApp / email.
    No preview inside the app: a blob page opened from it runs under the app's CSP, which blocks the file's own script.
    No API change (the games list and photos the page already reads).
+
+5zq. **Achievement icons on Steam's current image host** (2026-11-26, the user: "the images for achievements aren't
+   loading"). Every saved icon (13,623 + the Epic / Ubisoft ones copied from Steam) named steamcdn-a.akamaihd.net -
+   Steam's API still gives that old host - while game pictures use shared.akamai.steamstatic.com. In the test browser
+   all of them loaded, so the likely cause is on the device: blocklists (browser content blockers, Pi-hole / DNS
+   filters) often block akamaihd.net. The old host was also already missing a picture the current host still has.
+   steam.icon_url / schema() save icons on shared.akamai.steamstatic.com/community_assets/images/apps/ and
+   A14_steam_icon_host.sql moves the saved ones. (The headless test browser gets a 1x1 picture for a game header from
+   Steam - a bot check - so a blank header in a walk-through screenshot isn't a bug.)
+   A speed check at the same time (a one-off probe, not kept): 178 pages on a copy of the real data, median 1.1 s to
+   fully settled (including the browser's 0.5 s quiet wait), slowest 1.7 s (Video games > Games); 2,692 API calls,
+   median 37 ms, slowest ~0.5 s - Home's ~40 calls all at once queueing, nothing slow on its own.
+   The UI audit, now on a copy of the real data, found two layout bugs: the year heatmap (Video games, Reading,
+   Sudoku stats) labelled its first week's month even when the next month started a week later - "Nov" over "Dec" on
+   a phone in late November (the first label now needs 3 weeks of room); and a game's name beside a long detail
+   ("What next?", played this week) squeezed to 10px at laptop width in the journal look - those rows now wrap the
+   detail under the name (vg-row-wrap).

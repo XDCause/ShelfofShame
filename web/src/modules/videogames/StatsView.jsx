@@ -132,6 +132,13 @@ function Recap({ counting }) {
   )
 }
 
+// The first week is labelled with its month only when the next month's label is 3 or more weeks on: a week or two
+// of the month a year ago put "Nov" over "Dec" on a phone (UI audit, 2026-11-26).
+const firstLabelFits = (weeks) => {
+  const next = weeks.findIndex((w, i) => i > 0 && w[0].first)
+  return next === -1 || next >= 3
+}
+
 // 53 weeks of days up to today, Monday first: [[{iso, n, first}]] (first = the first Monday of a month).
 function calendarWeeks(today, counts) {
   const end = new Date(`${today}T12:00:00`)
@@ -173,7 +180,7 @@ export function UnlockCalendar({ days, today, streak, title = 'Unlock calendar',
       <div className="heatmap-scroll" tabIndex={0} role="region" aria-label="Unlocks by day (scrolls sideways)">
         <div className="heatmap" role="img" aria-label={`${title}: ${total} ${many} on ${inYear.length} days in the last year`}>
           <div className="heatmap-months" aria-hidden="true">
-            {weeks.map((w, i) => <span key={w[0].iso}>{w[0].first || i === 0 ? monthName(w[0].iso.slice(0, 7)).split(' ')[0] : ''}</span>)}
+            {weeks.map((w, i) => <span key={w[0].iso}>{w[0].first || (i === 0 && firstLabelFits(weeks)) ? monthName(w[0].iso.slice(0, 7)).split(' ')[0] : ''}</span>)}
           </div>
           <div className="heatmap-grid">
             {weeks.map((w) => (
